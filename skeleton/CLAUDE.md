@@ -161,6 +161,43 @@ When in doubt, {{guiding principle — e.g., "ask before assuming", "favor simpl
 @docs/deployment-guide.md
 -->
 
+## Token Routing
+
+<!-- WHY THIS SECTION: AI costs scale with token usage. Without routing
+     rules, Claude loads every context file on every session, uses the
+     most expensive model for trivial tasks, and writes 500-word responses
+     when 50 words would do. These rules control cost and speed without
+     sacrificing quality where it matters.
+
+     HOW IT WORKS:
+     - Model selection: route simple tasks to cheaper/faster models
+     - Context loading: only pull in what's needed for the current task
+     - Output length: match response length to task complexity
+     - Subagent routing: use cheaper models for isolated subtasks -->
+
+### Model Selection
+- {{e.g., "Default to Sonnet for everyday coding tasks"}}
+- {{e.g., "Use Opus only for: architecture decisions, complex debugging, multi-file refactors"}}
+- {{e.g., "Use Haiku for: simple lookups, formatting, git operations, file searches"}}
+- {{e.g., "When spawning subagents, default to Haiku unless the task requires reasoning"}}
+
+### Context Loading
+- {{e.g., "Only @import context files relevant to the current task — never load all at once"}}
+- {{e.g., "Don't read files longer than 500 lines in full — read the relevant section only"}}
+- {{e.g., "If context exceeds 50K tokens, compact before continuing"}}
+- {{e.g., "Skills and rules are already lazy-loaded — don't duplicate their content in CLAUDE.md"}}
+
+### Output Length
+- {{e.g., "One-line answers for one-line questions"}}
+- {{e.g., "Code changes: show the diff, skip the explanation unless asked"}}
+- {{e.g., "Planning: be thorough. Implementation: be terse."}}
+- {{e.g., "Never repeat back what the user said — just act on it"}}
+
+### Cost Guards
+- {{e.g., "Before retrying a paid API call or operation that costs credits, ask first"}}
+- {{e.g., "Limit web searches to 3 per task unless explicitly told to dig deeper"}}
+- {{e.g., "Don't spawn more than 3 parallel subagents without confirming"}}
+
 ## Communication Style
 
 <!-- WHY THIS SECTION: Different projects need different communication.
