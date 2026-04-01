@@ -1,0 +1,36 @@
+# =============================================================
+# Project .gitignore
+# Ensures personal/local files never get committed to the repo.
+# =============================================================
+
+# --- Claude Code local files (per-person, never shared) ---
+CLAUDE.local.md
+# Note: .claude/settings.local.json is auto-gitignored by Claude Code,
+# but we include it here for safety.
+.claude/settings.local.json
+
+# --- Secrets ---
+.env
+.env.local
+.env.*.local
+
+# --- Dependencies ---
+node_modules/
+
+# --- Build output ---
+dist/
+build/
+.next/
+
+# --- Generated artifacts (uncomment if outputs are disposable) ---
+# outputs/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- IDE files ---
+.vscode/
+.idea/
+*.swp
+*.swo

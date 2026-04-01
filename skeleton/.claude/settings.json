@@ -1,0 +1,52 @@
+{
+  "_comment": [
+    "TIER 1 — MANDATORY",
+    "This file controls what Claude can and cannot do in this project.",
+    "It is auto-loaded every session. Committed to git (shared across team).",
+    "",
+    "WHY THIS FILE MATTERS:",
+    "Without it, Claude either has default permissions (too loose — security risk)",
+    "or prompts for permission on every action (too tight — slows everyone down).",
+    "This file sets the exact boundary: what's auto-allowed, what needs approval,",
+    "and what quality checks run automatically on every edit.",
+    "",
+    "TEAM NOTE: Personal overrides go in settings.local.json (auto-gitignored)."
+  ],
+
+  "permissions": {
+    "allow": [
+      "Read(//**)",
+      "Bash(git status)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git branch:*)",
+      "Bash(npm test)",
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(ls:*)"
+    ],
+
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)",
+      "Bash(DROP TABLE*)",
+      "Bash(npm publish*)"
+    ]
+  },
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=\"$CLAUDE_FILE_PATH\"; if [ -z \"$FILE\" ]; then exit 0; fi; EXT=\"${FILE##*.}\"; case \"$EXT\" in py) python3 -c \"import py_compile; py_compile.compile('$FILE', doraise=True)\" 2>&1 || exit 2;; js|ts|mjs) if [ -f \"$(dirname \"$FILE\")/node_modules/.bin/eslint\" ]; then cd \"$(dirname \"$FILE\")\" && npx eslint \"$FILE\" --quiet 2>&1; fi;; esac",
+            "statusMessage": "Running syntax check..."
+          }
+        ]
+      }
+    ]
+  }
+}
