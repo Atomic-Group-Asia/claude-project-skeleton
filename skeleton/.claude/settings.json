@@ -10,7 +10,13 @@
     "This file sets the exact boundary: what's auto-allowed, what needs approval,",
     "and what quality checks run automatically on every edit.",
     "",
-    "TEAM NOTE: Personal overrides go in settings.local.json (auto-gitignored)."
+    "TEAM NOTE: Personal overrides go in settings.local.json (auto-gitignored).",
+    "",
+    "HOOK PORTABILITY: The PostToolUse hook below uses POSIX shell syntax",
+    "(case, [ -z ], ${VAR##*.}). It runs on macOS / Linux / WSL / Git Bash.",
+    "On native Windows PowerShell it will no-op silently — if your team uses",
+    "Windows without WSL, either rewrite the hook in PowerShell or replace it",
+    "with a portable Node/Python script invoked via `command`."
   ],
 
   "permissions": {

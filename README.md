@@ -3,7 +3,7 @@
 A standardized project template for teams using Claude Code. Copy the `skeleton/` folder into any new project to give Claude a consistent, well-structured starting point.
 
 **Owner:** Jon Lai / Atomic Group
-**Last updated:** 2026-03-31
+**Last updated:** 2026-05-21
 
 ---
 
@@ -39,21 +39,31 @@ Understanding what Claude reads (and when) is critical to understanding why this
 
 ### Tier 1 — Mandatory (every project, day 1)
 
-These three files are the absolute minimum. Without them, Claude operates with zero project context.
+These files are the baseline. Without them, Claude operates with zero project context.
 
 ```
 project/
-├── CLAUDE.md                    # Agent brain
+├── CLAUDE.md                    # Agent brain (Claude reads this every session)
 ├── README.md                    # Human brief
+├── .env.example                 # Template for environment variables (copy to .env)
+├── .gitignore                   # Keeps local/secret files out of git
+├── outputs/                     # Where generated artifacts go (optional — delete if unused)
 └── .claude/
     └── settings.json            # Permissions & hooks
 ```
 
-**Why these three and not fewer?**
+**Stack-specific extras** the skeleton ships:
+
+- `requirements.txt` — Python dependency manifest. **Delete it if this is not a Python project.**
+
+**Why these and not fewer?**
 
 - **Without CLAUDE.md:** Claude has no idea what the project is, what stack you use, or what rules to follow. Every team member gets different AI behavior. This is the #1 cause of "Claude did something stupid" — it wasn't stupid, it was uninformed.
 - **Without settings.json:** Claude has default permissions, which are either too loose (security risk) or too tight (constant permission prompts that slow everyone down). Hooks don't run, so there's no quality gate on Claude's output.
 - **Without README.md:** New team members (human ones) can't onboard. Claude can also reference it via `@README.md` for project context.
+- **Without .env.example:** New developers don't know which env vars they need, and the README's `cp .env.example .env` step fails on first clone.
+
+**Note on non-Claude agents:** Cursor / Codex / Windsurf / Aider can read `CLAUDE.md` directly — point them at it, or symlink `AGENTS.md → CLAUDE.md` per-project if your agent only reads `AGENTS.md`. The skeleton does not ship a separate `AGENTS.md` because keeping two copies in sync drifts within a week.
 
 ### Tier 2 — Progressive (add when complexity demands it)
 
@@ -95,6 +105,10 @@ These are not needed on day 1. Add each one when you hit its trigger.
 | `CLAUDE.md` | [skeleton/CLAUDE.md](skeleton/CLAUDE.md) | Agent role, boundaries, tech stack, code standards, workflow rules, context imports |
 | `README.md` | [skeleton/README.md](skeleton/README.md) | Human-facing project brief |
 | `.claude/settings.json` | [skeleton/.claude/settings.json](skeleton/.claude/settings.json) | Permissions allowlist, hooks, model config |
+| `.env.example` | [skeleton/.env.example](skeleton/.env.example) | Env-var template; copy to `.env` and fill in |
+| `.gitignore` | [skeleton/.gitignore](skeleton/.gitignore) | Keeps secrets and personal files out of git |
+| `outputs/README.md` | [skeleton/outputs/README.md](skeleton/outputs/README.md) | Output-routing convention (delete the folder if unused) |
+| `requirements.txt` | [skeleton/requirements.txt](skeleton/requirements.txt) | Python deps — **delete if not a Python project** |
 
 ### Tier 2 Files
 
@@ -107,11 +121,27 @@ These are not needed on day 1. Add each one when you hit its trigger.
 
 ### Team Files
 
-| File | Template | Purpose |
-|------|----------|---------|
-| `CLAUDE.local.md` | [skeleton/CLAUDE.local.md](skeleton/CLAUDE.local.md) | Personal overrides (gitignored) |
-| `.claude/settings.local.json` | [skeleton/.claude/settings.local.json](skeleton/.claude/settings.local.json) | Personal permissions (auto-gitignored) |
-| `.gitignore` | [skeleton/.gitignore](skeleton/.gitignore) | Ensures local files stay local |
+These are **per-person** files. They are gitignored, so they don't ship with the skeleton — you create them yourself when you need them.
+
+| File | Purpose |
+|------|---------|
+| `CLAUDE.local.md` | Personal CLAUDE overrides (gitignored) |
+| `.claude/settings.local.json` | Personal permissions (auto-gitignored) |
+
+**Minimal `CLAUDE.local.md`:**
+
+```markdown
+# My Overrides
+
+- I'm new to this codebase — explain architectural decisions when I ask
+- I don't have deploy access — skip deploy steps
+```
+
+**Minimal `.claude/settings.local.json`:**
+
+```json
+{ "permissions": { "allow": ["Bash(gh pr view:*)"], "deny": [] } }
+```
 
 ---
 
@@ -135,7 +165,13 @@ code .    # or cursor, or whatever you use
 
 ### Step 2: Fill In CLAUDE.md (15-20 minutes)
 
-Open `CLAUDE.md`. You'll see 10 sections, each with `{{PLACEHOLDERS}}` and a comment explaining why that section exists. Work through them top to bottom:
+Open `CLAUDE.md`. You'll see 10 sections with two kinds of placeholder to fill in:
+
+- `{{REQUIRED_FIELD}}` — replace with your value
+- `<!-- example: ... -->` — inline comment showing what a good value looks like; delete after replacing
+- Bullets under `<!-- Examples — replace these -->` are sample rules — rewrite them as your project's actual rules
+
+Work through them top to bottom:
 
 | Section | What to fill in | Time |
 |---------|----------------|------|
@@ -154,7 +190,7 @@ Open `CLAUDE.md`. You'll see 10 sections, each with `{{PLACEHOLDERS}}` and a com
 - Keep the whole file under 200 lines. If a section needs more than 20 lines, that content belongs in a separate file imported with `@`
 - Every line should earn its place. Ask: "If I remove this line, will Claude make a mistake?" If no, delete it.
 - Be specific. "Use TypeScript" is useless. "TypeScript 5.4, strict mode, no `any` types" is useful.
-- Delete the `<!-- WHY -->` comments after you've read them — they're for learning, not for Claude.
+- Delete the `<!-- example: ... -->` comments after you've filled in the placeholder — they're scaffolding, not instructions to Claude.
 
 ### Step 3: Configure Permissions (5 minutes)
 
@@ -184,9 +220,11 @@ Open `README.md`. This is for **humans**, not Claude. Fill in:
 
 ```bash
 git init
-git add CLAUDE.md README.md .claude/settings.json .gitignore
+git add CLAUDE.md README.md .claude/settings.json .gitignore .env.example
 git commit -m "Initial project setup with Claude skeleton"
 ```
+
+**Cross-platform note:** the PostToolUse hook in `.claude/settings.json` uses POSIX shell syntax (case statement, `${VAR##*.}`). It works on macOS, Linux, WSL, and Git Bash on Windows. On native Windows PowerShell it will no-op silently — if your team uses Windows without WSL, rewrite the hook in PowerShell or swap in a Node/Python script.
 
 **That's it. Your project is ready for Claude Code.** Open a terminal, run `claude`, and Claude already knows your project's role, stack, rules, and boundaries.
 

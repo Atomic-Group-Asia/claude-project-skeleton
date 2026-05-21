@@ -1,0 +1,9 @@
+# Python dependencies
+#
+# This file ships in the skeleton for Python projects. If this project is NOT
+# Python (e.g., Node/TS, Go, Rust), delete this file — the rest of the
+# skeleton is stack-agnostic.
+#
+# Pin versions for reproducibility, e.g.:
+#   requests==2.32.3
+#   pydantic>=2.0,<3.0
